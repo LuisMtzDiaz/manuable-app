@@ -1,0 +1,137 @@
+<h2 mat-dialog-title>
+  Historial de cotizaciones
+</h2>
+
+<mat-dialog-content>
+
+  <div class="lead-info">
+
+    <span>Cliente</span>
+
+    <strong>{{ data.lead.correo }}</strong>
+
+    <p>
+      {{ data.cotizaciones.length }} cotizaciones registradas
+    </p>
+
+  </div>
+
+  @for (
+    cotizacion of data.cotizaciones;
+    track cotizacion.id_cotizacion
+  ) {
+
+    <div class="cotizacion-card">
+
+      <div class="cotizacion-header">
+
+        <strong>
+          Cotización #{{ cotizacion.id_cotizacion }}
+        </strong>
+
+        <span>
+          {{ cotizacion.fecha_creacion + 'Z' | date:'dd/MM/yyyy HH:mm' }}
+        </span>
+
+      </div>
+
+      <div class="cotizacion-info">
+
+        <div>
+          <span>CP origen</span>
+          <strong>{{ cotizacion.codigo_origen }}</strong>
+        </div>
+
+        <div>
+          <span>CP destino</span>
+          <strong>{{ cotizacion.codigo_destino }}</strong>
+        </div>
+
+        <div>
+          <span>Peso</span>
+          <strong>{{ cotizacion.peso_kg | number:'1.0-3' }} kg</strong>
+        </div>
+
+        <div>
+          <span>Zona</span>
+          <strong>{{ cotizacion.zona || 'Sin determinar' }}</strong>
+        </div>
+
+        <div>
+          <span>Distancia</span>
+
+          <strong>
+            @if (cotizacion.distancia_km !== null) {
+              {{ cotizacion.distancia_km | number:'1.0-2' }} km
+            } @else {
+              Sin determinar
+            }
+          </strong>
+
+        </div>
+
+      </div>
+
+      <div class="opciones-container">
+
+        @for (
+          opcion of cotizacion.opciones;
+          track opcion.id_paqueteria
+        ) {
+
+          <div class="opcion">
+
+            <div>
+
+              <strong>{{ opcion.paqueteria }}</strong>
+
+              <span>
+                @if (opcion.dias_entrega_min === opcion.dias_entrega_max) {
+
+                  {{ opcion.dias_entrega_min }} días de entrega
+
+                } @else {
+
+                  {{ opcion.dias_entrega_min }} -
+                  {{ opcion.dias_entrega_max }} días de entrega
+
+                }
+              </span>
+
+            </div>
+
+            <strong class="precio">
+              {{ opcion.precio_cotizado | currency:'MXN':'symbol':'1.2-2' }}
+            </strong>
+
+          </div>
+
+        } @empty {
+
+          <p class="empty-message">
+            Sin opciones de envío disponibles.
+          </p>
+
+        }
+
+      </div>
+
+    </div>
+
+  } @empty {
+
+    <p class="empty-message">
+      Este lead no tiene cotizaciones registradas.
+    </p>
+
+  }
+
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+
+  <button mat-flat-button mat-dialog-close>
+    Cerrar
+  </button>
+
+</mat-dialog-actions>

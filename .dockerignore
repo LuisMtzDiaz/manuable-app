@@ -1,0 +1,17 @@
+# Angular y Node.js
+node_modules
+.angular
+dist
+npm-debug.log
+
+# Pruebas
+coverage
+
+# Git
+.git
+
+# Visual Studio Code
+.vscode
+
+# Variables de entorno
+.env

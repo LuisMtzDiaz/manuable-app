@@ -1,0 +1,215 @@
+<main class="leads-container">
+
+  <div class="page-header">
+
+    <h1>Administración de leads</h1>
+
+    <p>Consulta los clientes y su actividad de cotización.</p>
+
+  </div>
+
+  <div class="summary-container">
+
+    <mat-card class="summary-card">
+      <span>Leads encontrados</span>
+      <strong>{{ totalLeads() }}</strong>
+    </mat-card>
+
+    <mat-card class="summary-card">
+      <span>Leads activos</span>
+      <strong>{{ totalActivos() }}</strong>
+    </mat-card>
+
+    <mat-card class="summary-card">
+      <span>Cotizaciones</span>
+      <strong>{{ totalCotizaciones() }}</strong>
+    </mat-card>
+
+  </div>
+
+  <mat-card class="table-card">
+
+    <form class="filters-container"
+      [formGroup]="filtersForm"
+      (ngSubmit)="applyFilter()">
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+
+        <mat-label>Buscar por correo</mat-label>
+
+        <input matInput formControlName="correo">
+
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+
+        <mat-label>Estado</mat-label>
+
+        <mat-select formControlName="activo">
+
+          <mat-option value="">Todos</mat-option>
+          <mat-option [value]="true">Activo</mat-option>
+          <mat-option [value]="false">Inactivo</mat-option>
+
+        </mat-select>
+
+      </mat-form-field>
+
+      <button mat-flat-button
+        type="submit"
+        [disabled]="loadingService.loading()">
+
+        Buscar
+
+      </button>
+
+      <button mat-button
+        type="button"
+        [disabled]="loadingService.loading()"
+        (click)="clearAllFilter()">
+
+        Limpiar filtros
+
+      </button>
+
+    </form>
+
+    @if (loadingService.loading()) {
+      <p class="loading-message">Consultando información...</p>
+    }
+
+    <div class="table-container">
+
+      <table mat-table [dataSource]="dataSource">
+
+        <ng-container matColumnDef="correo">
+
+          <th mat-header-cell *matHeaderCellDef>Correo</th>
+
+          <td mat-cell *matCellDef="let element">
+            {{ element.correo }}
+          </td>
+
+        </ng-container>
+
+        <ng-container matColumnDef="nombre">
+
+          <th mat-header-cell *matHeaderCellDef>Nombre</th>
+
+          <td mat-cell *matCellDef="let element">
+            {{ element.nombre || 'Sin registrar' }}
+          </td>
+
+        </ng-container>
+
+        <ng-container matColumnDef="activo">
+
+          <th mat-header-cell *matHeaderCellDef>Estado</th>
+
+          <td mat-cell *matCellDef="let element">
+
+            <span class="status-chip"
+              [class.active]="element.activo"
+              [class.inactive]="!element.activo">
+
+              {{ element.activo ? 'Activo' : 'Inactivo' }}
+
+            </span>
+
+          </td>
+
+        </ng-container>
+
+        <ng-container matColumnDef="fecha_creacion">
+
+          <th mat-header-cell *matHeaderCellDef>Fecha de registro</th>
+
+          <td mat-cell *matCellDef="let element">
+            {{ element.fecha_creacion | date:'dd/MM/yyyy' }}
+          </td>
+
+        </ng-container>
+
+        <ng-container matColumnDef="total_cotizaciones">
+
+          <th mat-header-cell *matHeaderCellDef>Cotizaciones</th>
+
+          <td mat-cell *matCellDef="let element">
+            {{ element.total_cotizaciones }}
+          </td>
+
+        </ng-container>
+
+        <ng-container matColumnDef="ultima_cotizacion">
+
+          <th mat-header-cell *matHeaderCellDef>Última cotización</th>
+
+          <td mat-cell *matCellDef="let element">
+
+            @if (element.ultima_cotizacion) {
+              {{ element.ultima_cotizacion | date:'dd/MM/yyyy HH:mm' }}
+            } @else {
+              Sin cotizaciones
+            }
+
+          </td>
+
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+
+        <th mat-header-cell *matHeaderCellDef>
+            Acciones
+        </th>
+
+        <td mat-cell *matCellDef="let element">
+
+            <button
+            mat-stroked-button
+            type="button"
+            [disabled]="loadingService.loading()"
+            (click)="verCotizaciones(element)">
+
+            Ver cotizaciones
+
+            </button>
+
+        </td>
+
+        </ng-container>
+
+        <tr mat-header-row
+          *matHeaderRowDef="displayedColumns">
+        </tr>
+
+        <tr mat-row
+          *matRowDef="let row; columns: displayedColumns;">
+        </tr>
+
+        <tr *matNoDataRow>
+
+          <td class="empty-message"
+            [attr.colspan]="displayedColumns.length">
+
+            @if (!loadingService.loading()) {
+              No se encontraron leads.
+            }
+
+          </td>
+
+        </tr>
+
+      </table>
+
+    </div>
+
+    <mat-paginator
+      [pageSize]="10"
+      [pageSizeOptions]="[5, 10, 25, 50]"
+      aria-label="Seleccionar página"
+      showFirstLastButtons>
+    </mat-paginator>
+
+  </mat-card>
+
+</main>

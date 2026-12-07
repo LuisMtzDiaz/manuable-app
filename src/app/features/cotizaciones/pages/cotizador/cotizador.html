@@ -1,0 +1,189 @@
+<main class="cotizador-container">
+
+  <div class="page-title">
+    <h1>Cotiza tu envío</h1>
+    <p>Compara precios y tiempos de entrega en un solo lugar.</p>
+  </div>
+
+  <mat-card class="form-card">
+
+    <h2>Información del envío</h2>
+
+    <form
+      [formGroup]="cotizacionForm"
+      (ngSubmit)="postCotizacion()">
+
+      <div class="form-grid">
+
+        <mat-form-field appearance="outline">
+          <mat-label>Código postal de origen</mat-label>
+
+          <input matInput
+            type="text"
+            inputmode="numeric"
+            maxlength="5"
+            placeholder="64000"
+            formControlName="codigo_origen">
+
+          <mat-error>Ingresa un código postal de 5 dígitos</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Código postal de destino</mat-label>
+
+          <input matInput
+            type="text"
+            inputmode="numeric"
+            maxlength="5"
+            placeholder="06000"
+            formControlName="codigo_destino">
+
+          <mat-error>Ingresa un código postal de 5 dígitos</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Peso del paquete (kg)</mat-label>
+
+          <input matInput
+            type="number"
+            min="0.001"
+            step="0.001"
+            formControlName="peso_kg">
+
+          <mat-error>Ingresa un peso válido mayor a cero</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Correo electrónico</mat-label>
+
+          <input matInput
+            type="email"
+            placeholder="correo@ejemplo.com"
+            formControlName="correo">
+
+          <mat-error>Ingresa un correo electrónico válido</mat-error>
+        </mat-form-field>
+
+      </div>
+
+      <button
+        mat-flat-button
+        class="cotizar-button"
+        type="submit"
+        [disabled]="loadingService.loading()">
+
+        @if (loadingService.loading()) {
+          Consultando tarifas...
+        } @else {
+          Consultar tarifas
+        }
+
+      </button>
+
+    </form>
+
+  </mat-card>
+
+  @if (loadingService.loading()) {
+
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Buscando opciones de envío...</p>
+    </div>
+
+  }
+
+  @if (cotizacion(); as resultado) {
+
+    <section class="resultados">
+
+      <h2>Resultados de tu cotización</h2>
+
+      <div class="resumen">
+
+        <span>
+          Cotización #{{ resultado.id_cotizacion }}
+        </span>
+
+        <span>
+          Peso: {{ resultado.peso_kg }} kg
+        </span>
+
+        @if (resultado.zona) {
+          <span>{{ resultado.zona }}</span>
+        }
+
+        @if (resultado.distancia_km !== null) {
+          <span>
+            Distancia:
+            {{ resultado.distancia_km | number:'1.0-3' }} km
+          </span>
+        }
+
+      </div>
+
+      @for (
+        opcion of resultado.opciones;
+        track opcion.id_paqueteria
+      ) {
+
+        <mat-card class="resultado-card">
+
+          <div class="paqueteria-info">
+
+            <div class="paqueteria-icon">
+              <mat-icon>local_shipping</mat-icon>
+            </div>
+
+            <div>
+
+              <h3>{{ opcion.paqueteria }}</h3>
+
+              <p>
+                Entrega estimada:
+
+                @if (
+                  opcion.dias_entrega_min === opcion.dias_entrega_max
+                ) {
+                  {{ opcion.dias_entrega_min }} días
+                } @else {
+                  {{ opcion.dias_entrega_min }}
+                  a
+                  {{ opcion.dias_entrega_max }} días
+                }
+
+              </p>
+
+            </div>
+
+          </div>
+
+          <div class="precio">
+
+            <strong>
+              {{ opcion.precio_cotizado | currency:'MXN':'symbol':'1.2-2' }}
+            </strong>
+
+            <span>MXN</span>
+
+          </div>
+
+        </mat-card>
+
+      } @empty {
+
+        <mat-card class="sin-resultados">
+
+          <h3>No encontramos opciones de envío</h3>
+
+          <p>{{ mensaje() }}</p>
+
+        </mat-card>
+
+      }
+
+    </section>
+
+  }
+
+</main>

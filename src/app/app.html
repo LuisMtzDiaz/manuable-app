@@ -1,0 +1,39 @@
+<header class="navbar">
+
+  <div class="navbar-content">
+
+    <a class="brand" routerLink="/">
+      manuable
+    </a>
+
+    <div class="navbar-actions">
+
+      @if (authService.usuario(); as usuario) {
+
+        <a class="admin-link" routerLink="/admin/leads">
+          Panel administrativo
+        </a>
+
+        <span class="user-name">
+          {{ usuario.nombre }}
+        </span>
+
+        <button class="logout-button" (click)="logout()">
+          Cerrar sesión
+        </button>
+
+      } @else {
+
+        <a class="admin-link" routerLink="/login">
+          Acceso administrativo
+        </a>
+
+      }
+
+    </div>
+
+  </div>
+
+</header>
+
+<router-outlet></router-outlet>
